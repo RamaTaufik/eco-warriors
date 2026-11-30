@@ -9,6 +9,21 @@ public class Achievements extends Database {
     setTName("t_achievements");
   }
 
+  public int getMaxId() {
+    try {
+      stmt = conn.prepareStatement("SELECT max(id) FROM " + getTName());
+      ResultSet res = executeSelect();
+
+      if(res.next()) {
+        return res.getInt(1);
+      }
+    } catch(SQLException e) {
+      throw new RuntimeException(e);
+    }
+
+    return 0;
+  }
+
   public ResultSet getAll() {
     try {
       stmt = conn.prepareStatement("SELECT * FROM " + getTName());
@@ -21,15 +36,19 @@ public class Achievements extends Database {
 
   public int create(String un, int sf, int sd, int st, int sa) {
     try {
-      stmt = conn.prepareStatement("INSERT INTO " + getTName() + "(`username`, score_fire, score_destroyer, score_time, score_achievement) VALUES (?, ?, ?, ?, ?)");
+      int id = getMaxId() + 1;
+      stmt = conn.prepareStatement("INSERT INTO " + getTName() + "(id, `username`, score_fire, score_destroyer, score_time, score_achievement) VALUES (?, ?, ?, ?, ?, ?)");
 
-      stmt.setString(1, un);
-      stmt.setInt(2, sf);
-      stmt.setInt(3, sd);
-      stmt.setInt(4, st);
-      stmt.setInt(5, sa);
+      stmt.setInt(1, id);
+      stmt.setString(2, un);
+      stmt.setInt(3, sf);
+      stmt.setInt(4, sd);
+      stmt.setInt(5, st);
+      stmt.setInt(6, sa);
 
-      return executeManip();
+      executeManip();
+
+      return id;
     } catch(SQLException e) {
       throw new RuntimeException(e);
     }
