@@ -6,27 +6,24 @@ public class Achievements extends Database {
   public Achievements() {
     super("root", "", "localhost", "db_eco_war");
 
-    setTName("t_achievements");
-  }
-
-  public int getMaxId() {
-    try {
-      stmt = conn.prepareStatement("SELECT max(id) FROM " + getTName());
-      ResultSet res = executeSelect();
-
-      if(res.next()) {
-        return res.getInt(1);
-      }
-    } catch(SQLException e) {
-      throw new RuntimeException(e);
-    }
-
-    return 0;
+    setTName("tachievement");
   }
 
   public ResultSet getAll() {
     try {
-      stmt = conn.prepareStatement("SELECT * FROM " + getTName());
+      stmt = conn.prepareStatement("SELECT * FROM " + getTName() + " ORDER BY achievement DESC");
+
+      return executeSelect();
+    } catch(SQLException e) {
+      throw new RuntimeException(e);
+    }
+  }
+  
+  public ResultSet getOne(String un) {
+    try {
+      stmt = conn.prepareStatement("SELECT * FROM " + getTName() + " WHERE `username` = ?");
+      
+      stmt.setString(1, un);
 
       return executeSelect();
     } catch(SQLException e) {
@@ -34,35 +31,29 @@ public class Achievements extends Database {
     }
   }
 
-  public int create(String un, int sf, int sd, int st, int sa) {
+  public int create(String un, int sd, int sf, int sa) {
     try {
-      int id = getMaxId() + 1;
-      stmt = conn.prepareStatement("INSERT INTO " + getTName() + "(id, `username`, score_fire, score_destroyer, score_time, score_achievement) VALUES (?, ?, ?, ?, ?, ?)");
+      stmt = conn.prepareStatement("INSERT INTO " + getTName() + "(`username`, destroyer, fire, achievement) VALUES (?, ?, ?, ?)");
 
-      stmt.setInt(1, id);
-      stmt.setString(2, un);
+      stmt.setString(1, un);
+      stmt.setInt(2, sd);
       stmt.setInt(3, sf);
-      stmt.setInt(4, sd);
-      stmt.setInt(5, st);
-      stmt.setInt(6, sa);
+      stmt.setInt(4, sa);
 
-      executeManip();
-
-      return id;
+      return executeManip();
     } catch(SQLException e) {
       throw new RuntimeException(e);
     }
   }
 
-  public int update(int id, int sf, int sd, int st, int sa) {
+  public int update(String un, int sf, int sd, int sa) {
     try {
-      stmt = conn.prepareStatement("UPDATE " + getTName() + " SET score_fire = ?, score_destroyer = ?, score_time = ?, score_achievement = ? WHERE id = ?");
+      stmt = conn.prepareStatement("UPDATE " + getTName() + " SET destroyer = ?, fire = ?, achievement = ? WHERE `username` = ?");
     
-      stmt.setInt(1, sf);
-      stmt.setInt(2, sd);
-      stmt.setInt(3, st);
-      stmt.setInt(4, sa);
-      stmt.setInt(5, id);
+      stmt.setInt(1, sd);
+      stmt.setInt(2, sf);
+      stmt.setInt(3, sa);
+      stmt.setString(4, un);
 
       return executeManip();
     } catch(SQLException e) {
