@@ -5,9 +5,11 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseListener;
+import java.util.ArrayList;
 import java.awt.event.MouseEvent;
 import javax.swing.*;
-import models.Achievements;
+import models.*;
+import utils.*;
 import views.*;
 
 // View Model yang mengatur pergerakan Game secara keseluruhan
@@ -15,6 +17,8 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
   private JFrame f;
   private Achievements m_achieve;
   private View cur_view;
+  private Character chars;
+  private Object objs;
   private Timer game_time;
   private int game_state = 0, f_w, f_h;
 
@@ -23,6 +27,14 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
     f_w = width;
     f_h = height;
     m_achieve = new Achievements();
+
+    chars = new Character();
+    chars.add(500, 300, 50, 50, 100, 2, "CharGood.png");
+    chars.add(20, 150, 50, 50, 100, 2, "CharGood.png");
+    chars.add(20, 150, 50, 50, 100, 2, "CharGood.png");
+    chars.add(20, 150, 50, 50, 100, 2, "CharGood.png");
+    chars.add(20, 150, 50, 50, 100, 2, "CharGood.png");
+    chars.add(20, 150, 50, 50, 100, 2, "CharGood.png");
 
     // Timer disini diatur lewat milisecond (1000 untuk 1 detik). Artinya, 1000 / 60 akan meng-set kecepatan
     // game pada 60 FPS
@@ -44,11 +56,13 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
       game_state = 1;
 
       if(cur_view != null) f.remove(cur_view);
-      cur_view = new Game(f_w, f_h);
+      cur_view = new Game(f_w, f_h, chars.getSprts());
+      ((Game)cur_view).setSprtPoss(chars.getEntityPoss());
       f.add(cur_view);
     }
 
     cur_view.addKeyListener(this);
+    cur_view.addMouseListener(this);
     cur_view.requestFocus();
     f.revalidate();
   }
@@ -66,6 +80,8 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
         System.exit(0);
       }
     } else if(game_state == 1) {
+      chars.move();
+      ((Game)cur_view).setSprtPoss(chars.getEntityPoss());
     }
 
     f.repaint();
@@ -92,15 +108,20 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
 
   // Mouse Input
   @Override public void mouseEntered(MouseEvent e) {}
-  @Override public void mouseClicked(MouseEvent e) {
+  @Override public void mouseClicked(MouseEvent e) {}
+  @Override public void mousePressed(MouseEvent e) {
     if(game_state == 1) {
       if(e.getButton() == MouseEvent.BUTTON1) {
+        chars.setTarget(0, e.getX(), e.getY());
+        System.out.println("test1");
       }
-      if(e.getButton() == MouseEvent.BUTTON2) {
+      if(e.getButton() == MouseEvent.BUTTON3) {
+        // chars.moveOne(0, e.getX(), e.getY());
+        // ((Game)cur_view).setSprtPoss(chars.getEntityPoss());
+        // System.out.println("test2");
       }
     }
   }
-  @Override public void mousePressed(MouseEvent e) {}
   @Override public void mouseReleased(MouseEvent e) {}
   @Override public void mouseExited(MouseEvent e) {}
 }
