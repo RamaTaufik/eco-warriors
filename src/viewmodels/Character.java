@@ -25,7 +25,7 @@ public class Character {
       i++;
     }
 
-    if(sprts.size() == 0 || image_name != sprts.get(i).getImgName()) {
+    if(sprts.size() == 0 || i >= sprts.size()) {
       sprts.add(sprt);
       entities.add(new ArrayList<MovingEntity>());
       entity_poss.add(new ArrayList<double[]>());
@@ -50,15 +50,28 @@ public class Character {
     if(char_idx < entity_poss.size()) {
       int i = 0;
 
-      while(i < entity_poss.get(char_idx).size() && entity_poss.get(char_idx).get(i)[2] != 0) {
-        i++;
+      if(char_idx == 0) {
+        while(i < 4 && entity_poss.get(i).get(0)[2] != 0) {
+          i++;
+        }
+
+        if(i < 4) {
+          entity_poss.get(i).get(0)[2] = 1;
+          entity_poss.get(i).get(0)[3] = target_x;
+          entity_poss.get(i).get(0)[4] = target_y;
+        }
+      } else {
+        while(i < entity_poss.get(char_idx).size() && entity_poss.get(char_idx).get(i)[2] != 0) {
+          i++;
+        }
+
+        if(i < entity_poss.get(char_idx).size()) {
+          entity_poss.get(char_idx).get(i)[2] = 1;
+          entity_poss.get(char_idx).get(i)[3] = target_x;
+          entity_poss.get(char_idx).get(i)[4] = target_y;
+        }
       }
 
-      if(i < entity_poss.get(char_idx).size()) {
-        entity_poss.get(char_idx).get(i)[2] = 1;
-        entity_poss.get(char_idx).get(i)[3] = target_x;
-        entity_poss.get(char_idx).get(i)[4] = target_y;
-      }
     }
   }
 
