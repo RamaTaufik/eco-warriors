@@ -52,6 +52,15 @@ public class AlienSquad {
   }
 
   public void update(Object objects, Character characters) {
+    for(int i = entities.size() - 1; i >= 0; i--) {
+      if(entities.get(i).getHP() == 0) {
+        entities.remove(i);
+        targets.remove(i);
+        entity_poss.remove(i);
+        beam_states.remove(i);
+      }
+    }
+
     ArrayList<Entity> solar_panels = objects.getSolarPanels();
     int destroyed_panels = 0;
     for(Entity panel : solar_panels) {
@@ -133,6 +142,17 @@ public class AlienSquad {
 
   public Sprite getSprite() {
     return sprt;
+  }
+
+  public Entity getAlienAt(int x, int y) {
+    for(MovingEntity alien : entities) {
+      if(alien.getHP() > 0
+        && Math.abs(alien.getX() - x) <= alien.getW() / 2.0
+        && Math.abs(alien.getY() - y) <= alien.getH() / 2.0) {
+        return alien;
+      }
+    }
+    return null;
   }
 
   public ArrayList<double[]> getEntityPoss() {

@@ -9,14 +9,17 @@ import views.Sprite;
 public class Character {
   private ArrayList<ArrayList<MovingEntity>> entities;
   private ArrayList<ArrayList<Entity>> targets;
+  private ArrayList<ArrayList<Boolean>> attack_targets;
   private ArrayList<Sprite> sprts;
   private ArrayList<ArrayList<double[]>> entity_poss;
   private static final int MOVE_RADIUS = 50;
   private static final int HEAL_RADIUS = 60;
+  private static final int ATTACK_RADIUS = 60;
 
   public Character() {
     entities = new ArrayList<ArrayList<MovingEntity>>();
     targets = new ArrayList<ArrayList<Entity>>();
+    attack_targets = new ArrayList<ArrayList<Boolean>>();
     sprts = new ArrayList<Sprite>();
     entity_poss = new ArrayList<ArrayList<double[]>>();
   }
@@ -34,10 +37,12 @@ public class Character {
       sprts.add(sprt);
       entities.add(new ArrayList<MovingEntity>());
       targets.add(new ArrayList<Entity>());
+      attack_targets.add(new ArrayList<Boolean>());
       entity_poss.add(new ArrayList<double[]>());
     }
     entities.get(i).add(entity);
     targets.get(i).add(null);
+    attack_targets.get(i).add(false);
 
     entity_poss.get(i).add(new double[6]);
     entity_poss.get(i).get(entity_poss.get(i).size() - 1)[0] = pos_x;
@@ -74,17 +79,21 @@ public class Character {
     return living_characters;
   }
 
-  public ArrayList<double[]> getHealingBeams(int pulse) {
+  public ArrayList<double[]> getBeams(int pulse) {
     ArrayList<double[]> beams = new ArrayList<double[]>();
 
     for(int i = 0; i < entities.size(); i++) {
       for(int j = 0; j < entities.get(i).size(); j++) {
-        MovingEntity healer = entities.get(i).get(j);
+        MovingEntity entity = entities.get(i).get(j);
         Entity target = targets.get(i).get(j);
+        boolean attacking = attack_targets.get(i).get(j);
+        int radius = attacking ? ATTACK_RADIUS : HEAL_RADIUS;
+        boolean canBeam = target != null
+          && (attacking ? target.getHP() > 0 : target.getHP() < target.getMaxHP());
 
-        if(healer.getHP() > 0 && target != null && target.getHP() < target.getMaxHP()
-          && healer.getSLD(target.getX(), target.getY()) <= HEAL_RADIUS) {
-          beams.add(new double[] {healer.getX(), healer.getY(), target.getX(), target.getY(), pulse + j});
+        if(entity.getHP() > 0 && canBeam
+          && entity.getSLD(target.getX(), target.getY()) <= radius) {
+          beams.add(new double[] {entity.getX(), entity.getY(), target.getX(), target.getY(), pulse + j});
         }
       }
     }
@@ -96,14 +105,19 @@ public class Character {
     return entity.getMaxHP() > 0 ? (double)entity.getHP() / entity.getMaxHP() : 0;
   }
 
-  public void targetAt(int target_x, int target_y, Object objects) {
-    Entity target = objects.getRepairableAt(target_x, target_y);
+  public void targetAt(int target_x, int target_y, Object objects, AlienSquad aliens) {
+    Entity target = aliens.getAlienAt(target_x, target_y);
+    boolean attacking = target != null;
+
     if(target == null) {
-      target = getDownedCharacterAt(target_x, target_y);
+      target = objects.getRepairableAt(target_x, target_y);
+      if(target == null) {
+        target = getDownedCharacterAt(target_x, target_y);
+      }
     }
 
     if(target != null) {
-      assignToNextAvailable(target);
+      assignToNextAvailable(target, attacking);
     }
   }
 
@@ -112,24 +126,30 @@ public class Character {
       for(int j = 0; j < entities.get(i).size(); j++) {
         MovingEntity entity = entities.get(i).get(j);
         if(containsPoint(entity, x, y)) {
-          targets.get(i).set(j, null);
-          entity_poss.get(i).get(j)[2] = 0;
+          clearTarget(i, j);
           return;
         }
       }
     }
   }
 
-  private void assignToNextAvailable(Entity target) {
+  private void assignToNextAvailable(Entity target, boolean attacking) {
     for(int i = 0; i < entities.size(); i++) {
       for(int j = 0; j < entities.get(i).size(); j++) {
         if(entities.get(i).get(j).getHP() > 0 && targets.get(i).get(j) == null) {
           targets.get(i).set(j, target);
+          attack_targets.get(i).set(j, attacking);
           entity_poss.get(i).get(j)[2] = 1;
           return;
         }
       }
     }
+  }
+
+  private void clearTarget(int group, int index) {
+    targets.get(group).set(index, null);
+    attack_targets.get(group).set(index, false);
+    entity_poss.get(group).get(index)[2] = 0;
   }
 
   private Entity getDownedCharacterAt(int x, int y) {
@@ -156,14 +176,22 @@ public class Character {
         double[] pos = entity_poss.get(i).get(j);
 
         if(entity.getHP() == 0) {
-          targets.get(i).set(j, null);
-          pos[2] = 0;
+          clearTarget(i, j);
         } else if(target != null) {
-          if(target.getHP() >= target.getMaxHP()) {
-            targets.get(i).set(j, null);
-            pos[2] = 0;
-          } else if(entity.getSLD(target.getX(), target.getY()) <= HEAL_RADIUS) {
-            target.heal(1);
+          boolean attacking = attack_targets.get(i).get(j);
+          if((attacking && target.getHP() == 0)
+            || (!attacking && target.getHP() >= target.getMaxHP())) {
+            clearTarget(i, j);
+          } else if(entity.getSLD(target.getX(), target.getY())
+            <= (attacking ? ATTACK_RADIUS : HEAL_RADIUS)) {
+            if(attacking) {
+              target.takeDamage(1);
+              if(target.getHP() == 0) {
+                clearTarget(i, j);
+              }
+            } else {
+              target.heal(1);
+            }
           } else {
             entity.moveUntil(target.getX(), target.getY(), MOVE_RADIUS);
           }

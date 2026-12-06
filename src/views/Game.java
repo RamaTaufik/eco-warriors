@@ -8,7 +8,7 @@ public class Game extends View {
   private Sprite alien_sprt;
   private ArrayList<Sprite> objs, sprts; // menyimpan semua sprite objek dan karakter
   private ArrayList<ArrayList<double[]>> obj_poss, sprt_poss; // menyimpan posisi semua objek dan karakter
-  private ArrayList<double[]> healing_beams;
+  private ArrayList<double[]> beams;
   private ArrayList<double[]> alien_poss, alien_beams;
   // Mengapa dipisah? Karena banyak objek punya sprite yang sama sehingga sprite cuma perlu disimpan
   // sesuai jumlah gambar saja, sedangkan masing-masing objek memiliki posisi yang berbeda-beda sehingga
@@ -25,7 +25,7 @@ public class Game extends View {
     sprts = sprites;
     obj_poss = new ArrayList<ArrayList<double[]>>();
     sprt_poss = new ArrayList<ArrayList<double[]>>();
-    healing_beams = new ArrayList<double[]>();
+    beams = new ArrayList<double[]>();
     alien_poss = new ArrayList<double[]>();
     alien_beams = new ArrayList<double[]>();
     bg = new Sprite(width, height, "Background.png");
@@ -39,8 +39,8 @@ public class Game extends View {
     sprt_poss = sprite_pos;
   }
 
-  public void setHealingBeams(ArrayList<double[]> beams) {
-    healing_beams = beams;
+  public void setBeams(ArrayList<double[]> beam_data) {
+    beams = beam_data;
   }
 
   public void setAliens(Sprite sprite, ArrayList<double[]> positions) {
@@ -65,8 +65,8 @@ public class Game extends View {
     g.drawImage(bg.getImg(), 0, 0, bg.getW(), bg.getH(), null);
   }
 
-  public void drawHealingBeams(Graphics g) {
-    drawPulsatingBeams(g, healing_beams, 63, 191, 63);
+  public void drawBeams(Graphics g) {
+    drawPulsatingBeams(g, beams, 63, 191, 63);
   }
 
   public void drawAlienBeams(Graphics g) {
@@ -170,7 +170,7 @@ public class Game extends View {
     super.paintComponent(g);
     draw(g);
     drawObjs(g);
-    drawHealingBeams(g);
+    drawBeams(g);
     drawAlienBeams(g);
     drawAliens(g);
     drawSprts(g);

@@ -81,7 +81,7 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
       cur_view = new Game(f_w, f_h, objs.getSprts(), chars.getSprts());
       ((Game)cur_view).setObjPoss(objs.getEntityPoss());
       ((Game)cur_view).setSprtPoss(chars.getEntityPoss());
-      ((Game)cur_view).setHealingBeams(chars.getHealingBeams(b_pulse));
+      ((Game)cur_view).setBeams(chars.getBeams(b_pulse));
       ((Game)cur_view).setAliens(aliens.getSprite(), aliens.getEntityPoss());
       ((Game)cur_view).setAlienBeams(aliens.getAttackBeams(b_pulse));
       f.add(cur_view);
@@ -111,7 +111,7 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
       aliens.update(objs, chars);
       ((Game)cur_view).setObjPoss(objs.getEntityPoss());
       ((Game)cur_view).setSprtPoss(chars.getEntityPoss());
-      ((Game)cur_view).setHealingBeams(chars.getHealingBeams(b_pulse));
+      ((Game)cur_view).setBeams(chars.getBeams(b_pulse));
       ((Game)cur_view).setAliens(aliens.getSprite(), aliens.getEntityPoss());
       ((Game)cur_view).setAlienBeams(aliens.getAttackBeams(b_pulse));
 
@@ -148,7 +148,7 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
   @Override public void mousePressed(MouseEvent e) {
     if(game_state == 1) {
       if(e.getButton() == MouseEvent.BUTTON1) {
-        chars.targetAt(e.getX(), e.getY(), objs);
+        chars.targetAt(e.getX(), e.getY(), objs, aliens);
       }
       if(e.getButton() == MouseEvent.BUTTON3) {
         chars.cancelTargetAt(e.getX(), e.getY());
