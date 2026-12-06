@@ -55,6 +55,12 @@ public class Entity {
     }
   }
 
+  public void takeDamage(int amount) {
+    if(amount > 0) {
+      hp = Math.max(0, hp - amount);
+    }
+  }
+
   // Fungsi untuk menghitung Straight Line Distance
   public double getSLD(double target_x, double target_y) {
     return Math.sqrt(Math.pow(target_x - x, 2) + Math.pow(target_y - y, 2));
@@ -79,7 +85,7 @@ public class Entity {
   }
   public boolean isColliding(int start_x, int start_y, int target_w, int target_h, int damage) {
     if(isColliding(start_x, start_y, target_w, target_h)) {
-      hp = Math.max(0, hp - damage);
+      takeDamage(damage);
 
       return true;
     }

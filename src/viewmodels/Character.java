@@ -60,6 +60,20 @@ public class Character {
     return entity_poss;
   }
 
+  public ArrayList<MovingEntity> getLivingCharacters() {
+    ArrayList<MovingEntity> living_characters = new ArrayList<MovingEntity>();
+
+    for(ArrayList<MovingEntity> group : entities) {
+      for(MovingEntity entity : group) {
+        if(entity.getHP() > 0) {
+          living_characters.add(entity);
+        }
+      }
+    }
+
+    return living_characters;
+  }
+
   public ArrayList<double[]> getHealingBeams(int pulse) {
     ArrayList<double[]> beams = new ArrayList<double[]>();
 

@@ -16,9 +16,10 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
   private Achievements m_achieve;
   private View cur_view;
   private Character chars;
+  private AlienSquad aliens;
   private Object objs;
-  private Timer game_time;
-  private int game_state = 0, f_w, f_h, hb_pulse, hb_icr;
+  private Timer game_time, alien_wave_timer;
+  private int game_state = 0, f_w, f_h, b_pulse, b_icr;
 
   public Logic(JFrame frame, int width, int height) {
     f = frame;
@@ -29,6 +30,15 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
     // Timer disini diatur lewat milisecond (1000 untuk 1 detik). Artinya, 1000 / 60 akan meng-set kecepatan
     // game pada 60 FPS
     game_time = new Timer(1000 / 60, this);
+    alien_wave_timer = new Timer(10000, new ActionListener() {
+      @Override
+      public void actionPerformed(ActionEvent e) {
+        if(game_state == 1 && aliens != null) {
+          aliens.spawnWave(75, 75);
+          f.repaint();
+        }
+      }
+    });
 
     setState(0);
 
@@ -50,13 +60,15 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
     chars.add(840, 530, 50, 50, 100, 5, "CharAstronaut2.png");
     chars.add(890, 480, 50, 50, 100, 5, "CharAstronaut3.png");
     chars.add(950, 460, 50, 50, 100, 5, "CharAstronaut4.png");
-    hb_pulse = 0;
-    hb_icr = 2;
+    aliens = new AlienSquad();
+    b_pulse = 0;
+    b_icr = 2;
   }
 
   private void setState(int target) {
     if(target == 0) {
       game_state = 0;
+      alien_wave_timer.stop();
       
       if(cur_view != null) f.remove(cur_view);
       cur_view = new Menu(m_achieve.getAll(), f_w, f_h);
@@ -69,8 +81,11 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
       cur_view = new Game(f_w, f_h, objs.getSprts(), chars.getSprts());
       ((Game)cur_view).setObjPoss(objs.getEntityPoss());
       ((Game)cur_view).setSprtPoss(chars.getEntityPoss());
-      ((Game)cur_view).setHealingBeams(chars.getHealingBeams(hb_pulse));
+      ((Game)cur_view).setHealingBeams(chars.getHealingBeams(b_pulse));
+      ((Game)cur_view).setAliens(aliens.getSprite(), aliens.getEntityPoss());
+      ((Game)cur_view).setAlienBeams(aliens.getAttackBeams(b_pulse));
       f.add(cur_view);
+      alien_wave_timer.start();
     }
 
     cur_view.addKeyListener(this);
@@ -93,13 +108,16 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
       }
     } else if(game_state == 1) {
       chars.move();
+      aliens.update(objs, chars);
       ((Game)cur_view).setObjPoss(objs.getEntityPoss());
       ((Game)cur_view).setSprtPoss(chars.getEntityPoss());
-      ((Game)cur_view).setHealingBeams(chars.getHealingBeams(hb_pulse));
+      ((Game)cur_view).setHealingBeams(chars.getHealingBeams(b_pulse));
+      ((Game)cur_view).setAliens(aliens.getSprite(), aliens.getEntityPoss());
+      ((Game)cur_view).setAlienBeams(aliens.getAttackBeams(b_pulse));
 
-      if(hb_pulse >= 32) hb_icr = -2;
-      if(hb_pulse <= -32) hb_icr = 2;
-      hb_pulse += hb_icr;
+      if(b_pulse >= 32) b_icr = -2;
+      if(b_pulse <= -32) b_icr = 2;
+      b_pulse += b_icr;
     }
 
     f.repaint();

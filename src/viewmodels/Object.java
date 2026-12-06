@@ -43,6 +43,18 @@ public class Object {
     return sprts;
   }
 
+  public ArrayList<Entity> getSolarPanels() {
+    ArrayList<Entity> solar_panels = new ArrayList<Entity>();
+
+    for(int i = 0; i < sprts.size(); i++) {
+      if("ObjSolarPanel.png".equals(sprts.get(i).getImgName())) {
+        solar_panels.addAll(entities.get(i));
+      }
+    }
+
+    return solar_panels;
+  }
+
   public ArrayList<ArrayList<double[]>> getEntityPoss() {
     for(int i = 0; i < entity_poss.size(); i++) {
       for(int j = 0; j < entity_poss.get(i).size(); j++) {

@@ -5,9 +5,11 @@ import java.util.ArrayList;
 
 public class Game extends View {
   private Sprite bg;
+  private Sprite alien_sprt;
   private ArrayList<Sprite> objs, sprts; // menyimpan semua sprite objek dan karakter
   private ArrayList<ArrayList<double[]>> obj_poss, sprt_poss; // menyimpan posisi semua objek dan karakter
   private ArrayList<double[]> healing_beams;
+  private ArrayList<double[]> alien_poss, alien_beams;
   // Mengapa dipisah? Karena banyak objek punya sprite yang sama sehingga sprite cuma perlu disimpan
   // sesuai jumlah gambar saja, sedangkan masing-masing objek memiliki posisi yang berbeda-beda sehingga
   // hanya perlu disimpan posisi-nya saja
@@ -24,6 +26,8 @@ public class Game extends View {
     obj_poss = new ArrayList<ArrayList<double[]>>();
     sprt_poss = new ArrayList<ArrayList<double[]>>();
     healing_beams = new ArrayList<double[]>();
+    alien_poss = new ArrayList<double[]>();
+    alien_beams = new ArrayList<double[]>();
     bg = new Sprite(width, height, "Background.png");
   }
   
@@ -37,6 +41,15 @@ public class Game extends View {
 
   public void setHealingBeams(ArrayList<double[]> beams) {
     healing_beams = beams;
+  }
+
+  public void setAliens(Sprite sprite, ArrayList<double[]> positions) {
+    alien_sprt = sprite;
+    alien_poss = positions;
+  }
+
+  public void setAlienBeams(ArrayList<double[]> beams) {
+    alien_beams = beams;
   }
 
   public void draw(Graphics g) {
@@ -53,7 +66,16 @@ public class Game extends View {
   }
 
   public void drawHealingBeams(Graphics g) {
-    if(healing_beams.isEmpty()) {
+    drawPulsatingBeams(g, healing_beams, 63, 191, 63);
+  }
+
+  public void drawAlienBeams(Graphics g) {
+    drawPulsatingBeams(g, alien_beams, 191, 63, 63);
+  }
+
+  private void drawPulsatingBeams(Graphics g, ArrayList<double[]> beams,
+      int red, int green, int blue) {
+    if(beams.isEmpty()) {
       return;
     }
 
@@ -61,12 +83,12 @@ public class Game extends View {
     Graphics2D g2 = (Graphics2D)g.create();
     g2.setStroke(new BasicStroke(6, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
 
-    for(double[] beam : healing_beams) {
+    for(double[] beam : beams) {
       int pulse = (int)beam[4];
       beam_color = new Color(
-        (63 + pulse),
-        (191 + pulse),
-        (63 + pulse)
+        red + pulse,
+        green + pulse,
+        blue + pulse
       );
 
       g2.setColor(beam_color);
@@ -74,6 +96,22 @@ public class Game extends View {
     }
 
     g2.dispose();
+  }
+
+  public void drawAliens(Graphics g) {
+    if(alien_sprt == null) {
+      return;
+    }
+
+    for(double[] pos : alien_poss) {
+      int pos_x = (int)pos[0] - (alien_sprt.getW() / 2);
+      int pos_y = (int)pos[1] - (alien_sprt.getH() / 2);
+
+      g.drawImage(alien_sprt.getImg(), pos_x, pos_y, alien_sprt.getW(), alien_sprt.getH(), null);
+      if(pos[2] < 1.0) {
+        drawBar(g, pos_x, pos_y + alien_sprt.getH() + 5, alien_sprt.getW(), 10, pos[2]);
+      }
+    }
   }
 
   public void drawSprts(Graphics g) {
@@ -133,6 +171,8 @@ public class Game extends View {
     draw(g);
     drawObjs(g);
     drawHealingBeams(g);
+    drawAlienBeams(g);
+    drawAliens(g);
     drawSprts(g);
   }
 }
