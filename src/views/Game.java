@@ -52,7 +52,13 @@ public class Game extends View {
 
       for(ArrayList<double[]> s_pos : sprt_poss) {
         for(double[] pos : s_pos) {
-          g.drawImage(sprts.get(i).getImg(), (int)pos[0] - (sprts.get(i).getW() / 2), (int)pos[1] - (sprts.get(i).getH() / 2), sprts.get(i).getW(), sprts.get(i).getH(), null);
+          int pos_x = (int)pos[0] - (sprts.get(i).getW() / 2);
+          int pos_y = (int)pos[1] - (sprts.get(i).getH() / 2);
+
+          g.drawImage(sprts.get(i).getImg(), pos_x, pos_y, sprts.get(i).getW(), sprts.get(i).getH(), null);
+          if(pos[5] < 1.0) {
+            drawBar(g, pos_x, pos_y + sprts.get(i).getH() + 5, sprts.get(i).getW(), 10, pos[5]);
+          }
         }
 
         i++;
@@ -66,12 +72,29 @@ public class Game extends View {
 
       for(ArrayList<double[]> o_pos : obj_poss) {
         for(double[] pos : o_pos) {
-          g.drawImage(objs.get(i).getImg(), (int)pos[0] - (objs.get(i).getW() / 2), (int)pos[1] - (objs.get(i).getH() / 2), objs.get(i).getW(), objs.get(i).getH(), null);
+          int pos_x = (int)pos[0] - (objs.get(i).getW() / 2);
+          int pos_y = (int)pos[1] - (objs.get(i).getH() / 2);
+
+          g.drawImage(objs.get(i).getImg(), pos_x, pos_y, objs.get(i).getW(), objs.get(i).getH(), null);
+          if(pos[2] < 1.0) {
+            this.drawBar(g, pos_x, pos_y + objs.get(i).getH() + 5, objs.get(i).getW(), 10, pos[2]);
+          }
         }
 
         i++;
       }
     }
+  }
+  
+  public void drawBar(Graphics g, int x, int y, int w, int h, double percentage) {
+    int offset = 2;
+
+    g.setColor(Color.darkGray);
+    g.fillRect(x, y, w, h);
+    g.setColor(Color.lightGray);
+    g.fillRect(x + offset, y + offset, w - (offset * 2), h - (offset * 2));
+    g.setColor(Color.red);
+    g.fillRect(x + offset, y + offset, Math.max(0, (int)((w - (offset * 2)) * percentage)), h - (offset * 2));
   }
 
   @Override

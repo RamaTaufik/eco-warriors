@@ -90,6 +90,7 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
       }
     } else if(game_state == 1) {
       chars.move();
+      ((Game)cur_view).setObjPoss(objs.getEntityPoss());
       ((Game)cur_view).setSprtPoss(chars.getEntityPoss());
     }
 

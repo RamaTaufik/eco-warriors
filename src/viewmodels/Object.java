@@ -2,6 +2,7 @@ package viewmodels;
 
 import java.util.ArrayList;
 import models.Entity;
+import models.MovingEntity;
 import views.Sprite;
 
 // Object merupakan hubungan antara model Entity dan view Sprite, yang menghasilkan objek yang dapat
@@ -19,7 +20,6 @@ public class Object {
 
   public void add(int pos_x, int pos_y, int width, int height, int health, String image_name) {
     Entity entity = new Entity(pos_x, pos_y, width, height, health);
-    // entity.setHP(health - 100);
     Sprite sprt = new Sprite(width, height, image_name);
     int i = 0;
 
@@ -34,9 +34,10 @@ public class Object {
     }
     entities.get(i).add(entity);
 
-    entity_poss.get(i).add(new double[2]);
+    entity_poss.get(i).add(new double[3]);
     entity_poss.get(i).get(entity_poss.get(i).size() - 1)[0] = pos_x;
     entity_poss.get(i).get(entity_poss.get(i).size() - 1)[1] = pos_y;
+    entity_poss.get(i).get(entity_poss.get(i).size() - 1)[2] = getHealthPercentage(entity);
   }
 
   public ArrayList<Sprite> getSprts() {
@@ -44,7 +45,17 @@ public class Object {
   }
 
   public ArrayList<ArrayList<double[]>> getEntityPoss() {
+    for(int i = 0; i < entity_poss.size(); i++) {
+      for(int j = 0; j < entity_poss.get(i).size(); j++) {
+        entity_poss.get(i).get(j)[2] = getHealthPercentage(entities.get(i).get(j));
+      }
+    }
+
     return entity_poss;
+  }
+  
+  private double getHealthPercentage(Entity entity) {
+    return entity.getMaxHP() > 0 ? (double)entity.getHP() / entity.getMaxHP() : 0;
   }
 
   public Entity getRepairableAt(int x, int y) {

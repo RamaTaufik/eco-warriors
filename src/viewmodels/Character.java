@@ -39,10 +39,11 @@ public class Character {
     entities.get(i).add(entity);
     targets.get(i).add(null);
 
-    entity_poss.get(i).add(new double[5]);
+    entity_poss.get(i).add(new double[6]);
     entity_poss.get(i).get(entity_poss.get(i).size() - 1)[0] = pos_x;
     entity_poss.get(i).get(entity_poss.get(i).size() - 1)[1] = pos_y;
     entity_poss.get(i).get(entity_poss.get(i).size() - 1)[2] = 0;
+    entity_poss.get(i).get(entity_poss.get(i).size() - 1)[5] = getHealthPercentage(entity);
   }
 
   public ArrayList<Sprite> getSprts() {
@@ -50,7 +51,17 @@ public class Character {
   }
 
   public ArrayList<ArrayList<double[]>> getEntityPoss() {
+    for(int i = 0; i < entities.size(); i++) {
+      for(int j = 0; j < entities.get(i).size(); j++) {
+        entity_poss.get(i).get(j)[5] = getHealthPercentage(entities.get(i).get(j));
+      }
+    }
+
     return entity_poss;
+  }
+
+  private double getHealthPercentage(MovingEntity entity) {
+    return entity.getMaxHP() > 0 ? (double)entity.getHP() / entity.getMaxHP() : 0;
   }
 
   public void targetAt(int target_x, int target_y, Object objects) {

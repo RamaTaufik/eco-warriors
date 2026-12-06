@@ -40,12 +40,9 @@ public class Entity {
   public int getH() {
     return h;
   }
-  
+
   public int getHP() {
     return hp;
-  }
-  public void setHP(int health) {
-    hp = health;
   }
   public int getMaxHP() {
     return max_hp;
