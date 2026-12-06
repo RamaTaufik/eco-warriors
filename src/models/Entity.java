@@ -1,7 +1,7 @@
 package models;
 
 public class Entity {
-  protected int w, h, hp;
+  protected int w, h, max_hp, hp;
   protected double x, y;
 
   public Entity(double pos_x, double pos_y, int width, int height, int health) {
@@ -9,7 +9,8 @@ public class Entity {
     y = pos_y;
     w = width;
     h = height;
-    hp = health;
+    max_hp = health;
+    hp = max_hp;
   }
 
   public void setX(double pos_x) {
@@ -38,6 +39,22 @@ public class Entity {
   }
   public int getH() {
     return h;
+  }
+  
+  public int getHP() {
+    return hp;
+  }
+  public void setHP(int health) {
+    hp = health;
+  }
+  public int getMaxHP() {
+    return max_hp;
+  }
+
+  public void heal(int amount) {
+    if(amount > 0) {
+      hp = Math.min(max_hp, hp + amount);
+    }
   }
 
   // Fungsi untuk menghitung Straight Line Distance

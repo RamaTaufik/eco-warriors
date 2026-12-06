@@ -9,10 +9,16 @@ public class MovingEntity extends Entity {
   }
 
   public int moveUntil(double target_x, double target_y, int radius) {
-    double[] dir = this.getDir(target_x, target_y);
-    
-    x += dir[0] * spd;
-    y += dir[1] * spd;
+    double distance = this.getSLD(target_x, target_y);
+    if(distance <= radius) {
+      return 1;
+    }
+
+    if(distance > 0 && spd > 0) {
+      double step = Math.min(spd, distance - radius);
+      x += ((target_x - x) / distance) * step;
+      y += ((target_y - y) / distance) * step;
+    }
 
     if(this.getSLD(target_x, target_y) <= radius) {
       return 1;

@@ -39,6 +39,11 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
     objs = new Object();
     objs.add(925, 565, 150, 150, 1000, "ObjBaseGood.png");
     objs.add(75, 75, 150, 150, 1000, "ObjBaseBad.png");
+    for(int row = 0; row < 4; row++) {
+      for(int col = 0; col < 5; col++) {
+        objs.add(190 + col * 150, 100 + row * 130, 40, 80, 500, "ObjSolarPanel.png");
+      }
+    }
 
     chars = new Character();
     chars.add(820, 590, 50, 50, 100, 5, "CharAstronaut1.png");
@@ -116,9 +121,10 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
   @Override public void mousePressed(MouseEvent e) {
     if(game_state == 1) {
       if(e.getButton() == MouseEvent.BUTTON1) {
-        chars.setTarget(0, e.getX(), e.getY());
+        chars.targetAt(e.getX(), e.getY(), objs);
       }
       if(e.getButton() == MouseEvent.BUTTON3) {
+        chars.cancelTargetAt(e.getX(), e.getY());
       }
     }
   }

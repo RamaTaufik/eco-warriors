@@ -19,6 +19,7 @@ public class Object {
 
   public void add(int pos_x, int pos_y, int width, int height, int health, String image_name) {
     Entity entity = new Entity(pos_x, pos_y, width, height, health);
+    entity.setHP(health - 100);
     Sprite sprt = new Sprite(width, height, image_name);
     int i = 0;
 
@@ -44,5 +45,23 @@ public class Object {
 
   public ArrayList<ArrayList<double[]>> getEntityPoss() {
     return entity_poss;
+  }
+
+  public Entity getRepairableAt(int x, int y) {
+    for(int i = 0; i < sprts.size(); i++) {
+      if(!"ObjSolarPanel.png".equals(sprts.get(i).getImgName())) {
+        continue;
+      }
+
+      for(Entity entity : entities.get(i)) {
+        boolean containsPoint = Math.abs(entity.getX() - x) <= entity.getW() / 2.0
+          && Math.abs(entity.getY() - y) <= entity.getH() / 2.0;
+        if(containsPoint && entity.getHP() < entity.getMaxHP()) {
+          return entity;
+        }
+      }
+    }
+
+    return null;
   }
 }
