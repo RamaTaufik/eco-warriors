@@ -38,16 +38,18 @@ public class AlienSquad {
       {-25, 25},
       {25, 25}
     };
+    int i = 0;
 
-    for(int[] offset : offsets) {
-      int x = base_x + offset[0];
-      int y = base_y + offset[1];
+    while(entities.size() < 10 && i < 5) {
+      int x = base_x + offsets[i][0];
+      int y = base_y + offsets[i][1];
       MovingEntity alien = new MovingEntity(x, y, ALIEN_SIZE, ALIEN_SIZE, ALIEN_HEALTH, ALIEN_SPEED);
 
       entities.add(alien);
       targets.add(null);
       entity_poss.add(new double[] {x, y, 1});
       beam_states.add(new double[5]);
+      i++;
     }
   }
 
