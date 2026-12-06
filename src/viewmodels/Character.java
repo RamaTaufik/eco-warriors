@@ -60,6 +60,24 @@ public class Character {
     return entity_poss;
   }
 
+  public ArrayList<double[]> getHealingBeams(int pulse) {
+    ArrayList<double[]> beams = new ArrayList<double[]>();
+
+    for(int i = 0; i < entities.size(); i++) {
+      for(int j = 0; j < entities.get(i).size(); j++) {
+        MovingEntity healer = entities.get(i).get(j);
+        Entity target = targets.get(i).get(j);
+
+        if(healer.getHP() > 0 && target != null && target.getHP() < target.getMaxHP()
+          && healer.getSLD(target.getX(), target.getY()) <= HEAL_RADIUS) {
+          beams.add(new double[] {healer.getX(), healer.getY(), target.getX(), target.getY(), pulse + j});
+        }
+      }
+    }
+
+    return beams;
+  }
+
   private double getHealthPercentage(MovingEntity entity) {
     return entity.getMaxHP() > 0 ? (double)entity.getHP() / entity.getMaxHP() : 0;
   }

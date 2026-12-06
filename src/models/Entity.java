@@ -40,10 +40,11 @@ public class Entity {
   public int getH() {
     return h;
   }
-
+  
   public int getHP() {
     return hp;
   }
+  
   public int getMaxHP() {
     return max_hp;
   }

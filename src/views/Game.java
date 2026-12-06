@@ -7,6 +7,7 @@ public class Game extends View {
   private Sprite bg;
   private ArrayList<Sprite> objs, sprts; // menyimpan semua sprite objek dan karakter
   private ArrayList<ArrayList<double[]>> obj_poss, sprt_poss; // menyimpan posisi semua objek dan karakter
+  private ArrayList<double[]> healing_beams;
   // Mengapa dipisah? Karena banyak objek punya sprite yang sama sehingga sprite cuma perlu disimpan
   // sesuai jumlah gambar saja, sedangkan masing-masing objek memiliki posisi yang berbeda-beda sehingga
   // hanya perlu disimpan posisi-nya saja
@@ -22,6 +23,7 @@ public class Game extends View {
     sprts = sprites;
     obj_poss = new ArrayList<ArrayList<double[]>>();
     sprt_poss = new ArrayList<ArrayList<double[]>>();
+    healing_beams = new ArrayList<double[]>();
     bg = new Sprite(width, height, "Background.png");
   }
   
@@ -31,6 +33,10 @@ public class Game extends View {
 
   public void setSprtPoss(ArrayList<ArrayList<double[]>> sprite_pos) {
     sprt_poss = sprite_pos;
+  }
+
+  public void setHealingBeams(ArrayList<double[]> beams) {
+    healing_beams = beams;
   }
 
   public void draw(Graphics g) {
@@ -44,6 +50,30 @@ public class Game extends View {
     // g.setFont(new Font("Monospaced", Font.BOLD, 30));
     // g.drawString(getWidth() + " and " + getHeight(), 30, (getHeight() / 2) - 65);
     g.drawImage(bg.getImg(), 0, 0, bg.getW(), bg.getH(), null);
+  }
+
+  public void drawHealingBeams(Graphics g) {
+    if(healing_beams.isEmpty()) {
+      return;
+    }
+
+    Color beam_color;
+    Graphics2D g2 = (Graphics2D)g.create();
+    g2.setStroke(new BasicStroke(6, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+
+    for(double[] beam : healing_beams) {
+      int pulse = (int)beam[4];
+      beam_color = new Color(
+        (63 + pulse),
+        (191 + pulse),
+        (63 + pulse)
+      );
+
+      g2.setColor(beam_color);
+      g2.drawLine((int)beam[0], (int)beam[1], (int)beam[2], (int)beam[3]);
+    }
+
+    g2.dispose();
   }
 
   public void drawSprts(Graphics g) {
@@ -102,6 +132,7 @@ public class Game extends View {
     super.paintComponent(g);
     draw(g);
     drawObjs(g);
+    drawHealingBeams(g);
     drawSprts(g);
   }
 }

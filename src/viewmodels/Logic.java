@@ -18,7 +18,7 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
   private Character chars;
   private Object objs;
   private Timer game_time;
-  private int game_state = 0, f_w, f_h;
+  private int game_state = 0, f_w, f_h, hb_pulse, hb_icr;
 
   public Logic(JFrame frame, int width, int height) {
     f = frame;
@@ -50,6 +50,8 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
     chars.add(840, 530, 50, 50, 100, 5, "CharAstronaut2.png");
     chars.add(890, 480, 50, 50, 100, 5, "CharAstronaut3.png");
     chars.add(950, 460, 50, 50, 100, 5, "CharAstronaut4.png");
+    hb_pulse = 0;
+    hb_icr = 2;
   }
 
   private void setState(int target) {
@@ -67,6 +69,7 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
       cur_view = new Game(f_w, f_h, objs.getSprts(), chars.getSprts());
       ((Game)cur_view).setObjPoss(objs.getEntityPoss());
       ((Game)cur_view).setSprtPoss(chars.getEntityPoss());
+      ((Game)cur_view).setHealingBeams(chars.getHealingBeams(hb_pulse));
       f.add(cur_view);
     }
 
@@ -92,6 +95,11 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
       chars.move();
       ((Game)cur_view).setObjPoss(objs.getEntityPoss());
       ((Game)cur_view).setSprtPoss(chars.getEntityPoss());
+      ((Game)cur_view).setHealingBeams(chars.getHealingBeams(hb_pulse));
+
+      if(hb_pulse >= 32) hb_icr = -2;
+      if(hb_pulse <= -32) hb_icr = 2;
+      hb_pulse += hb_icr;
     }
 
     f.repaint();

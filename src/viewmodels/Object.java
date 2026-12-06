@@ -2,7 +2,6 @@ package viewmodels;
 
 import java.util.ArrayList;
 import models.Entity;
-import models.MovingEntity;
 import views.Sprite;
 
 // Object merupakan hubungan antara model Entity dan view Sprite, yang menghasilkan objek yang dapat
