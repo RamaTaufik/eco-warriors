@@ -22,7 +22,7 @@ public class Object {
     Sprite sprt = new Sprite(width, height, image_name);
     int i = 0;
 
-    while(i < sprts.size() && image_name != sprts.get(i).getImgName()) {
+    while(i < sprts.size() && !image_name.equals(sprts.get(i).getImgName())) {
       i++;
     }
 
