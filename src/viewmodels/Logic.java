@@ -7,8 +7,10 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseEvent;
 import javax.swing.*;
+import javax.sound.sampled.Clip;
 import java.util.Random;
 import models.*;
+import utils.SoundManager;
 import views.*;
 
 // View Model yang mengatur pergerakan Game secara keseluruhan
@@ -21,6 +23,7 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
   private Object objs;
   private String username;
   private Timer game_time, alien_start_timer, alien_wave_timer;
+  private Clip menu_music, game_music;
   private int game_state = 0, f_w, f_h, b_pulse, b_icr, alien_extra;
   private int sc_fire, sc_destroy, sc_total;
 
@@ -29,6 +32,8 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
     f_w = width;
     f_h = height;
     m_achieve = new Achievements();
+    menu_music = SoundManager.getMusic("BackgroundMenu.wav");
+    game_music = SoundManager.getMusic("BackgroundGame.wav");
 
     // Timer disini diatur lewat milisecond (1000 untuk 1 detik). Artinya, 1000 / 60 akan meng-set kecepatan
     // game pada 60 FPS
@@ -38,6 +43,8 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
       public void actionPerformed(ActionEvent e) {
         if(game_state == 1 && aliens != null) {
           aliens.spawnWave(75, 75, 4);
+          SoundManager.playSound("Muehehehe.wav");
+          
           f.repaint();
         }
         alien_wave_timer.start();
@@ -56,6 +63,8 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
           }
 
           aliens.spawnWave(75, 75, 4 + (i - 1));
+          SoundManager.playSound("Muehehehe.wav");
+          
           f.repaint();
           alien_extra++;
         }
@@ -107,6 +116,7 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
       if(cur_view != null) f.remove(cur_view);
       cur_view = new Menu(m_achieve.getAll(), f_w, f_h);
       f.add(cur_view);
+      switchMusic(menu_music);
     } else if(target == 1) {
       username = ((Menu)cur_view).getUsername();
       this.gameStart();
@@ -123,6 +133,7 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
       ((Game)cur_view).setScore(sc_fire, sc_destroy, sc_total);
       f.add(cur_view);
       alien_start_timer.start();
+      switchMusic(game_music);
     } else if(target == -1) {
       saveGameResult();
       game_state = -1;
@@ -131,6 +142,7 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
       if(cur_view instanceof Game) {
         ((Game)cur_view).setGameOver();
       }
+      switchMusic(null);
       f.repaint();
       return;
     }
@@ -139,6 +151,20 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
     cur_view.addMouseListener(this);
     cur_view.requestFocus();
     f.revalidate();
+  }
+
+  private void switchMusic(Clip active_music) {
+    if(menu_music != null && menu_music != active_music) {
+      menu_music.stop();
+    }
+    if(game_music != null && game_music != active_music) {
+      game_music.stop();
+    }
+    if(active_music != null) {
+      active_music.stop();
+      active_music.setFramePosition(0);
+      active_music.loop(Clip.LOOP_CONTINUOUSLY);
+    }
   }
 
   private void saveInitialAchievement() {
@@ -197,7 +223,18 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
         }
       }
 
-      sc_destroy += aliens.update(objs, chars);
+      int living_astronauts = chars.getLivingCharacters().size();
+      int aliens_killed = aliens.update(objs, chars);
+      sc_destroy += aliens_killed;
+      for(int i = 0; i < aliens_killed; i++) {
+        SoundManager.playSound("AlienDead.wav");
+      }
+
+      int astronauts_killed = living_astronauts - chars.getLivingCharacters().size();
+      for(int i = 0; i < astronauts_killed; i++) {
+        SoundManager.playSound("AstronautDead.wav");
+      }
+
       sc_total = (sc_fire * 100) + (sc_destroy * 10);
       ((Game)cur_view).setObjPoss(objs.getEntityPoss());
       ((Game)cur_view).setSprtPoss(chars.getEntityPoss());

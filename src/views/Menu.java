@@ -143,6 +143,13 @@ public class Menu extends View {
 
   public void draw(Graphics g) {
     g.drawImage(img_bg, 0, 0, f_w, f_h, null);
+    
+    Graphics2D g2 = (Graphics2D)g.create();
+
+    g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
+    g2.setColor(Color.white);
+    g2.drawString("All music credit goes to Toby Fox", 20, f_h - 10);
+    g2.dispose();
   }
 
   @Override
