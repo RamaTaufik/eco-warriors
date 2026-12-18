@@ -1,6 +1,11 @@
 import javax.swing.*;
 import viewmodels.*;
 
+// Saya Rama Taufik Azkia sebagai manusia yang berTuhan, saya mengerjakan evaluasi 
+// Tugas Masa Depan dalam mata kuliah Desain dan Pemrograman Berorientasi 
+// Objek untuk keberkahanNya maka saya tidak melakukan kecurangan seperti 
+// yang telah dispesifikasikan. Aamiin. 
+
 public class App {
   public static void main(String[] args) {
     int width = 1000, height = 640;
