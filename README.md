@@ -1,4 +1,4 @@
-[Icon](src/assets/Icon.png)
+[!icon](src/assets/Icon.png)
 
 *Forests were burning, oceans were drying...Earth had lost all hope...but not humans. Four brave individuals, one goal: Find home (and defend them?)*
 
