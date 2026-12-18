@@ -2,6 +2,11 @@ package models;
 
 public class MovingEntity extends Entity {
   private int spd;
+  // Flag is_death terlihat redundan karena kematian bisa dicek sesimpel hp == 0, namun ini sebenernya 
+  // diperlukan karena ada sistem dimana astronaut bisa di-revive setelah tewas, namun astronaut yang
+  // sudah mati hanya bisa hidup kembali setelah HP-nya kembali penuh, yang artinya walau setengah HP
+  // belum bisa hidup lagi. Jika hanya melakukan cek hp == 0, mayat setengah HP tersebut akan terhitung
+  // hidup sehingga perlu flag tambahan
   private boolean is_death;
 
   public MovingEntity(int x, int y, int width, int height, int health, int speed) {

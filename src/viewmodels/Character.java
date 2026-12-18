@@ -49,6 +49,7 @@ public class Character {
     // 2    -> Status, apakah sedang ada target atau tidak
     // 3, 4 -> Posisi target
     // 5    -> Persentase HP (untuk keperluan HP bar)
+    // 6    -> Apakah entity mati?
     // Karena view idealnya tidak mengakses model, maka data yang perlu untuk digambar dikirim lewat
     // salah satunya variable poss seperti ini
     entity_poss.get(i).add(new double[7]);
