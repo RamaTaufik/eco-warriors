@@ -208,6 +208,9 @@ public class Game extends View {
     g2.drawString("Destroyer Killed    : " + sc_destroy, f_w / 5, (f_h / 3) + 64);
     g2.setFont(new Font(Font.MONOSPACED, Font.BOLD, 40));
     g2.drawString("ACHIEVEMENT : " + sc_total, f_w / 5, (f_h / 3) + 104);
+    g2.setColor(Color.lightGray);
+    g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 30));
+    g2.drawString("PRESS SPACE TO GO BACK", f_w / 5, (f_h / 3) * 2);
     g2.dispose();
   }
 
