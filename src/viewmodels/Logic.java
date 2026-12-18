@@ -7,6 +7,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseEvent;
 import javax.swing.*;
+import java.util.Random;
 import models.*;
 import views.*;
 
@@ -71,7 +72,11 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
     objs.add(75, 75, 150, 150, 1000, "ObjBaseBad.png");
     for(int row = 0; row < 4; row++) {
       for(int col = 0; col < 5; col++) {
-        objs.add(190 + col * 150, 100 + row * 130, 40, 80, 500, "ObjSolarPanel.png");
+        Random rand = new Random();
+        int rand_x = rand.nextInt(-3, 3);
+        int rand_y = rand.nextInt(-3, 3);
+
+        objs.add((190 + col * 150) + (rand_x * 4), (100 + row * 130) + (rand_y * 4), 40, 80, 500, "ObjSolarPanel.png");
       }
     }
 
