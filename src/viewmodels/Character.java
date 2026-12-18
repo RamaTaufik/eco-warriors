@@ -51,11 +51,12 @@ public class Character {
     // 5    -> Persentase HP (untuk keperluan HP bar)
     // Karena view idealnya tidak mengakses model, maka data yang perlu untuk digambar dikirim lewat
     // salah satunya variable poss seperti ini
-    entity_poss.get(i).add(new double[6]);
+    entity_poss.get(i).add(new double[7]);
     entity_poss.get(i).get(entity_poss.get(i).size() - 1)[0] = pos_x;
     entity_poss.get(i).get(entity_poss.get(i).size() - 1)[1] = pos_y;
     entity_poss.get(i).get(entity_poss.get(i).size() - 1)[2] = 0;
     entity_poss.get(i).get(entity_poss.get(i).size() - 1)[5] = getHealthPercentage(entity);
+    entity_poss.get(i).get(entity_poss.get(i).size() - 1)[6] = entity.isDeath() ? 1 : 0;
   }
 
   public ArrayList<Sprite> getSprts() {
@@ -65,7 +66,9 @@ public class Character {
   public ArrayList<ArrayList<double[]>> getEntityPoss() {
     for(int i = 0; i < entities.size(); i++) {
       for(int j = 0; j < entities.get(i).size(); j++) {
-        entity_poss.get(i).get(j)[5] = getHealthPercentage(entities.get(i).get(j));
+        MovingEntity entity = entities.get(i).get(j);
+        entity_poss.get(i).get(j)[5] = getHealthPercentage(entity);
+        entity_poss.get(i).get(j)[6] = entity.isDeath() ? 1 : 0;
       }
     }
 
@@ -77,7 +80,7 @@ public class Character {
 
     for(ArrayList<MovingEntity> group : entities) {
       for(MovingEntity entity : group) {
-        if(entity.getHP() > 0) {
+        if(!entity.isDeath()) {
           living_characters.add(entity);
         }
       }
@@ -98,7 +101,7 @@ public class Character {
         boolean canBeam = target != null
           && (attacking ? target.getHP() > 0 : target.getHP() < target.getMaxHP());
 
-        if(entity.getHP() > 0 && canBeam
+        if(!entity.isDeath() && canBeam
           && entity.getSLD(target.getX(), target.getY()) <= radius) {
           beams.add(new double[] {entity.getX(), entity.getY(), target.getX(), target.getY(), pulse + j});
         }
@@ -132,7 +135,7 @@ public class Character {
     for(int i = 0; i < entities.size(); i++) {
       for(int j = 0; j < entities.get(i).size(); j++) {
         MovingEntity entity = entities.get(i).get(j);
-        if(containsPoint(entity, x, y)) {
+        if(!entity.isDeath() && containsPoint(entity, x, y)) {
           clearTarget(i, j);
           return;
         }
@@ -143,7 +146,7 @@ public class Character {
   private void assignToNextAvailable(Entity target, boolean attacking) {
     for(int i = 0; i < entities.size(); i++) {
       for(int j = 0; j < entities.get(i).size(); j++) {
-        if(entities.get(i).get(j).getHP() > 0 && targets.get(i).get(j) == null) {
+        if(!entities.get(i).get(j).isDeath() && targets.get(i).get(j) == null) {
           targets.get(i).set(j, target);
           attack_targets.get(i).set(j, attacking);
           entity_poss.get(i).get(j)[2] = 1;
@@ -162,7 +165,7 @@ public class Character {
   private Entity getDownedCharacterAt(int x, int y) {
     for(ArrayList<MovingEntity> group : entities) {
       for(MovingEntity entity : group) {
-        if(entity.getHP() == 0 && containsPoint(entity, x, y)) {
+        if(entity.isDeath() && containsPoint(entity, x, y)) {
           return entity;
         }
       }
@@ -182,7 +185,7 @@ public class Character {
         Entity target = targets.get(i).get(j);
         double[] pos = entity_poss.get(i).get(j);
 
-        if(entity.getHP() == 0) {
+        if(entity.isDeath()) {
           clearTarget(i, j);
         } else if(target != null) {
           boolean attacking = attack_targets.get(i).get(j);

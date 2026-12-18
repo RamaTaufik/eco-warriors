@@ -6,6 +6,7 @@ import java.util.ArrayList;
 public class Game extends View {
   private Sprite bg;
   private Sprite alien_sprt;
+  private Sprite dead_sprt;
   private ArrayList<Sprite> objs, sprts; // menyimpan semua sprite objek dan karakter
   private ArrayList<ArrayList<double[]>> obj_poss, sprt_poss; // menyimpan posisi semua objek dan karakter
   private ArrayList<double[]> beams;
@@ -32,6 +33,8 @@ public class Game extends View {
     alien_poss = new ArrayList<double[]>();
     alien_beams = new ArrayList<double[]>();
     bg = new Sprite(width, height, "Background.png");
+    dead_sprt = new Sprite(sprites.get(0).getW(), sprites.get(0).getH(),
+      "CharAstronautDead.png");
     sc_fire = 0;
     sc_destroy = 0;
     sc_total = 0;
@@ -136,12 +139,13 @@ public class Game extends View {
 
       for(ArrayList<double[]> s_pos : sprt_poss) {
         for(double[] pos : s_pos) {
-          int pos_x = (int)pos[0] - (sprts.get(i).getW() / 2);
-          int pos_y = (int)pos[1] - (sprts.get(i).getH() / 2);
+          Sprite sprite = pos[6] > 0 ? dead_sprt : sprts.get(i);
+          int pos_x = (int)pos[0] - (sprite.getW() / 2);
+          int pos_y = (int)pos[1] - (sprite.getH() / 2);
 
-          g.drawImage(sprts.get(i).getImg(), pos_x, pos_y, sprts.get(i).getW(), sprts.get(i).getH(), null);
+          g.drawImage(sprite.getImg(), pos_x, pos_y, sprite.getW(), sprite.getH(), null);
           if(pos[5] < 1.0) {
-            drawBar(g, pos_x, pos_y + sprts.get(i).getH() + 5, sprts.get(i).getW(), 10, pos[5]);
+            drawBar(g, pos_x, pos_y + sprite.getH() + 5, sprite.getW(), 10, pos[5]);
           }
         }
 

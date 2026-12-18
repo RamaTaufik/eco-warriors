@@ -40,7 +40,7 @@ public class AlienSquad {
     };
     int i = 0;
 
-    while(entities.size() < 10 && i < count) {
+    while(entities.size() < 1 && i < count) {
       int x = base_x + offsets[i % 5][0];
       int y = base_y + offsets[i % 5][1];
       MovingEntity alien = new MovingEntity(x, y, ALIEN_SIZE, ALIEN_SIZE, ALIEN_HEALTH, ALIEN_SPEED);
@@ -73,9 +73,7 @@ public class AlienSquad {
       }
     }
 
-    if(destroyed_panels * 2 >= solar_panels.size()) {
-      astronauts_unlocked = true;
-    }
+    astronauts_unlocked = destroyed_panels * 2 >= solar_panels.size();
 
     boolean all_panels_destroyed = destroyed_panels == solar_panels.size();
     ArrayList<MovingEntity> living_characters = characters.getLivingCharacters();
@@ -87,7 +85,8 @@ public class AlienSquad {
       if(alien.getHP() == 0) {
         targets.set(i, null);
       } else {
-        if(target == null || target.getHP() == 0
+        if(target == null || isTargetDead(target)
+          || (!astronauts_unlocked && target instanceof MovingEntity)
           || (all_panels_destroyed && isSolarPanel(target, solar_panels))) {
           target = chooseTarget(solar_panels, living_characters, all_panels_destroyed);
           targets.set(i, target);
@@ -125,7 +124,7 @@ public class AlienSquad {
 
     if(astronauts_unlocked) {
       for(MovingEntity character : living_characters) {
-        if(character.getHP() > 0) {
+        if(!character.isDeath()) {
           candidates.add(character);
         }
       }
@@ -144,6 +143,13 @@ public class AlienSquad {
       }
     }
     return false;
+  }
+
+  private boolean isTargetDead(Entity target) {
+    if(target instanceof MovingEntity) {
+      return ((MovingEntity)target).isDeath();
+    }
+    return target.getHP() == 0;
   }
 
   public Sprite getSprite() {
@@ -183,7 +189,7 @@ public class AlienSquad {
       MovingEntity alien = entities.get(i);
       Entity target = targets.get(i);
 
-      if(alien.getHP() > 0 && target != null && target.getHP() > 0
+      if(alien.getHP() > 0 && target != null && !isTargetDead(target)
         && alien.getSLD(target.getX(), target.getY()) <= ATTACK_RADIUS) {
         double[] beam = beam_states.get(i);
         beam[0] = alien.getX();

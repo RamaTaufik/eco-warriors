@@ -2,10 +2,31 @@ package models;
 
 public class MovingEntity extends Entity {
   private int spd;
+  private boolean is_death;
 
   public MovingEntity(int x, int y, int width, int height, int health, int speed) {
     super(x, y, width, height, health);
     spd = speed;
+  }
+
+  public boolean isDeath() {
+    return is_death;
+  }
+
+  @Override
+  public void takeDamage(int amount) {
+    super.takeDamage(amount);
+    if(hp == 0) {
+      is_death = true;
+    }
+  }
+
+  @Override
+  public void heal(int amount) {
+    super.heal(amount);
+    if(is_death && hp == max_hp) {
+      is_death = false;
+    }
   }
 
   public int moveUntil(double target_x, double target_y, int radius) {
