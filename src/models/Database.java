@@ -15,7 +15,7 @@ public class Database {
 
     try {
       conn = DriverManager.getConnection(
-        "jdbc:mysql://" + host + ": 3306/" + name,
+        "jdbc:mysql://" + host + ":3306/" + name,
         user,
         pass
       );

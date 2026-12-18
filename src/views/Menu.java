@@ -5,6 +5,11 @@ import java.sql.SQLException;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.File;
+import java.io.IOException;
+import java.net.URL;
+
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
@@ -13,11 +18,22 @@ public class Menu extends View {
   private JTable table_achievement;
   private JTextField input_username;
   private JButton button_play, button_quit;
+  private JLabel label_username, img_icon;
+  private int f_w, f_h;
+  private Image img_bg;
   // Status 1 => tombol Play ditekan, -1 => tombol Quit ditekan
-  // private int status = 0; 
 
   public Menu(ResultSet rs, int width, int height) {
     status = 0;
+    f_w = width;
+    f_h = height;
+    
+    try {
+      img_bg = ImageIO.read(new File("src/assets/BackgroundMenu.png"));
+    } catch(IOException e) {
+      e.printStackTrace();
+    }
+
     setPreferredSize(new Dimension(width, height));
     setLayout(new BorderLayout());
     setBorder(BorderFactory.createEmptyBorder(height / 16, width / 5, height / 16, width / 5));
@@ -33,9 +49,23 @@ public class Menu extends View {
     table_achievement.setColumnModel(col_model);
 
     JScrollPane scroll_pane = new JScrollPane(table_achievement);
+    scroll_pane.setPreferredSize(new Dimension(f_w / 2, f_h / 5));
+    JPanel table_container = new JPanel(new FlowLayout(FlowLayout.CENTER));
+    table_container.setOpaque(false);
+    table_container.add(scroll_pane);
 
-    this.add(setInputs(), BorderLayout.CENTER);
-    this.add(scroll_pane, BorderLayout.SOUTH);
+    URL icon_url = getClass().getResource("/assets/Icon.png");
+    ImageIcon original_icon = new ImageIcon(icon_url);
+    int icon_width = width / 3;
+    int icon_height = icon_width * original_icon.getIconHeight() / original_icon.getIconWidth();
+    Image scaled_image = original_icon.getImage().getScaledInstance(
+      icon_width, icon_height, Image.SCALE_SMOOTH);
+    ImageIcon icon = new ImageIcon(scaled_image);
+    img_icon = new JLabel(icon);
+
+    this.add(img_icon, BorderLayout.NORTH);
+    this.add(table_container, BorderLayout.CENTER);
+    this.add(setInputs(), BorderLayout.SOUTH);
   }
 
   public final DefaultTableModel setTable(ResultSet rs) {
@@ -74,8 +104,18 @@ public class Menu extends View {
   public final JPanel setInputs() {
     JPanel temp_panel = new JPanel();
 
-    input_username = new JTextField("Input username...");
+    temp_panel.setOpaque(false);
+
+    label_username = new JLabel("Username: ");
+    label_username.setForeground(Color.white);
+    label_username.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 20));
+    temp_panel.add(label_username);
+
+    input_username = new JTextField();
+    input_username.setPreferredSize(new Dimension(150, 30));
+    input_username.setToolTipText("Input Username");
     temp_panel.add(input_username);
+
     button_play = new JButton("PLAY");
     button_play.addActionListener(new ActionListener() {
       @Override
@@ -84,6 +124,7 @@ public class Menu extends View {
       }
     });
     temp_panel.add(button_play);
+
     button_quit = new JButton("QUIT");
     button_quit.addActionListener(new ActionListener() {
       @Override
@@ -96,9 +137,17 @@ public class Menu extends View {
     return temp_panel;
   }
 
+  public String getUsername() {
+    return input_username.getText().trim().isEmpty()? "#@$%_UNKNOWN": input_username.getText().trim();
+  }
+
+  public void draw(Graphics g) {
+    g.drawImage(img_bg, 0, 0, f_w, f_h, null);
+  }
+
   @Override
   public void paintComponent(Graphics g) {
     super.paintComponent(g);
-    // draw(g);
+    draw(g);
   }
 }

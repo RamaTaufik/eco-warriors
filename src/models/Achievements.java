@@ -31,6 +31,22 @@ public class Achievements extends Database {
     }
   }
 
+  public Integer getAll(String un) {
+    try (PreparedStatement query = conn.prepareStatement(
+        "SELECT achievement FROM " + getTName() + " WHERE `username` = ?")) {
+      query.setString(1, un);
+      try (ResultSet rs = query.executeQuery()) {
+        if(!rs.next()) {
+          return null;
+        }
+        int achievement = rs.getInt("achievement");
+        return rs.wasNull() ? 0 : achievement;
+      }
+    } catch(SQLException e) {
+      throw new RuntimeException(e);
+    }
+  }
+
   public int create(String un, int sd, int sf, int sa) {
     try {
       stmt = conn.prepareStatement("INSERT INTO " + getTName() + "(`username`, destroyer, fire, achievement) VALUES (?, ?, ?, ?)");

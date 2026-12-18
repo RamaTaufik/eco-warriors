@@ -12,6 +12,7 @@ public class Game extends View {
   private ArrayList<double[]> beams;
   private ArrayList<double[]> alien_poss, alien_beams;
   private int f_w, f_h, sc_fire, sc_destroy, sc_total;
+  private boolean new_best;
   // Mengapa dipisah? Karena banyak objek punya sprite yang sama sehingga sprite cuma perlu disimpan
   // sesuai jumlah gambar saja, sedangkan masing-masing objek memiliki posisi yang berbeda-beda sehingga
   // hanya perlu disimpan posisi-nya saja
@@ -69,6 +70,10 @@ public class Game extends View {
     sc_fire = fire;
     sc_destroy = destroyer;
     sc_total = total;
+  }
+
+  public void setNewBest() {
+    new_best = true;
   }
 
   public void draw(Graphics g) {
@@ -211,7 +216,8 @@ public class Game extends View {
     g2.drawString("'Fire' Extinguished : " + sc_fire, f_w / 5, (f_h / 3) + 36);
     g2.drawString("Destroyer Killed    : " + sc_destroy, f_w / 5, (f_h / 3) + 64);
     g2.setFont(new Font(Font.MONOSPACED, Font.BOLD, 40));
-    g2.drawString("ACHIEVEMENT : " + sc_total, f_w / 5, (f_h / 3) + 104);
+    g2.drawString("ACHIEVEMENT : " + sc_total + (new_best ? " (NEW BEST)" : ""),
+      f_w / 5, (f_h / 3) + 104);
     g2.setColor(Color.lightGray);
     g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 30));
     g2.drawString("PRESS SPACE TO GO BACK", f_w / 5, (f_h / 3) * 2);

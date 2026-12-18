@@ -19,6 +19,7 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
   private Character chars;
   private AlienSquad aliens;
   private Object objs;
+  private String username;
   private Timer game_time, alien_start_timer, alien_wave_timer;
   private int game_state = 0, f_w, f_h, b_pulse, b_icr, alien_extra;
   private int sc_fire, sc_destroy, sc_total;
@@ -96,6 +97,9 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
 
   private void setState(int target) {
     if(target == 0) {
+      if(game_state == 1) {
+        saveGameResult();
+      }
       game_state = 0;
       alien_start_timer.stop();
       alien_wave_timer.stop();
@@ -104,8 +108,10 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
       cur_view = new Menu(m_achieve.getAll(), f_w, f_h);
       f.add(cur_view);
     } else if(target == 1) {
-      game_state = 1;
+      username = ((Menu)cur_view).getUsername();
       this.gameStart();
+      saveInitialAchievement();
+      game_state = 1;
 
       if(cur_view != null) f.remove(cur_view);
       cur_view = new Game(f_w, f_h, objs.getSprts(), chars.getSprts());
@@ -118,6 +124,7 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
       f.add(cur_view);
       alien_start_timer.start();
     } else if(target == -1) {
+      saveGameResult();
       game_state = -1;
       alien_start_timer.stop();
       alien_wave_timer.stop();
@@ -132,6 +139,34 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
     cur_view.addMouseListener(this);
     cur_view.requestFocus();
     f.revalidate();
+  }
+
+  private void saveInitialAchievement() {
+    if(m_achieve.getAll(username) == null) {
+      m_achieve.create(username, sc_destroy, sc_fire, sc_total);
+    }
+  }
+
+  private void saveGameResult() {
+    if(username == null || username.isEmpty()) {
+      return;
+    }
+
+    Integer best_achievement = m_achieve.getAll(username);
+    if(best_achievement == null) {
+      if(m_achieve.create(username, sc_destroy, sc_fire, sc_total) > 0) {
+        setNewBest();
+      }
+    } else if(sc_total > best_achievement
+      && m_achieve.update(username, sc_fire, sc_destroy, sc_total) > 0) {
+      setNewBest();
+    }
+  }
+
+  private void setNewBest() {
+    if(cur_view instanceof Game) {
+      ((Game)cur_view).setNewBest();
+    }
   }
 
   @Override 
