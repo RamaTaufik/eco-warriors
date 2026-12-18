@@ -40,7 +40,7 @@ public class AlienSquad {
     };
     int i = 0;
 
-    while(entities.size() < 1 && i < count) {
+    while(entities.size() < 10 && i < count) {
       int x = base_x + offsets[i % 5][0];
       int y = base_y + offsets[i % 5][1];
       MovingEntity alien = new MovingEntity(x, y, ALIEN_SIZE, ALIEN_SIZE, ALIEN_HEALTH, ALIEN_SPEED);
