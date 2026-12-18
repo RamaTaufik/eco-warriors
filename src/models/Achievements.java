@@ -4,7 +4,7 @@ import java.sql.*;
 
 public class Achievements extends Database {
   public Achievements() {
-    super("root", "", "localhost", "db_eco_war");
+    super("root", "", "localhost", "dbecowarrior");
 
     setTName("tachievement");
   }

@@ -1,5 +1,5 @@
-CREATE DATABASE db_eco_war;
-USE db_eco_war;
+CREATE DATABASE dbecowarrior;
+USE dbecowarrior;
 
 CREATE TABLE `tachievement` (
   `username` VARCHAR(255) NOT NULL,
