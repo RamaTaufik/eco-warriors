@@ -44,6 +44,13 @@ public class Character {
     targets.get(i).add(null);
     attack_targets.get(i).add(false);
 
+    // penggunaan indeks entity_poss:
+    // 0, 1 -> Posisi entity
+    // 2    -> Status, apakah sedang ada target atau tidak
+    // 3, 4 -> Posisi target
+    // 5    -> Persentase HP (untuk keperluan HP bar)
+    // Karena view idealnya tidak mengakses model, maka data yang perlu untuk digambar dikirim lewat
+    // salah satunya variable poss seperti ini
     entity_poss.get(i).add(new double[6]);
     entity_poss.get(i).get(entity_poss.get(i).size() - 1)[0] = pos_x;
     entity_poss.get(i).get(entity_poss.get(i).size() - 1)[1] = pos_y;
