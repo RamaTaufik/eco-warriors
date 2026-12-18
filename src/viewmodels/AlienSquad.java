@@ -30,7 +30,7 @@ public class AlienSquad {
     random = new Random();
   }
 
-  public void spawnWave(int base_x, int base_y) {
+  public void spawnWave(int base_x, int base_y, int count) {
     int[][] offsets = {
       {-50, -25},
       {0, -25},
@@ -40,9 +40,9 @@ public class AlienSquad {
     };
     int i = 0;
 
-    while(entities.size() < 10 && i < 5) {
-      int x = base_x + offsets[i][0];
-      int y = base_y + offsets[i][1];
+    while(entities.size() < 10 && i < count) {
+      int x = base_x + offsets[i % 5][0];
+      int y = base_y + offsets[i % 5][1];
       MovingEntity alien = new MovingEntity(x, y, ALIEN_SIZE, ALIEN_SIZE, ALIEN_HEALTH, ALIEN_SPEED);
 
       entities.add(alien);

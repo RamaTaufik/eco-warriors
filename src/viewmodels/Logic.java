@@ -18,8 +18,8 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
   private Character chars;
   private AlienSquad aliens;
   private Object objs;
-  private Timer game_time, alien_wave_timer;
-  private int game_state = 0, f_w, f_h, b_pulse, b_icr;
+  private Timer game_time, alien_start_timer, alien_wave_timer;
+  private int game_state = 0, f_w, f_h, b_pulse, b_icr, alien_extra;
 
   public Logic(JFrame frame, int width, int height) {
     f = frame;
@@ -30,12 +30,31 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
     // Timer disini diatur lewat milisecond (1000 untuk 1 detik). Artinya, 1000 / 60 akan meng-set kecepatan
     // game pada 60 FPS
     game_time = new Timer(1000 / 60, this);
+    alien_start_timer = new Timer(3000, new ActionListener() {
+      @Override
+      public void actionPerformed(ActionEvent e) {
+        if(game_state == 1 && aliens != null) {
+          aliens.spawnWave(75, 75, 4);
+          f.repaint();
+        }
+        alien_wave_timer.start();
+      }
+    });
+    alien_start_timer.setRepeats(false);
     alien_wave_timer = new Timer(10000, new ActionListener() {
       @Override
       public void actionPerformed(ActionEvent e) {
         if(game_state == 1 && aliens != null) {
-          aliens.spawnWave(75, 75);
+          int i = 1, extra = alien_extra;
+
+          while(i <= extra) {
+            extra -= i;
+            i++;
+          }
+
+          aliens.spawnWave(75, 75, 4 + (i - 1));
           f.repaint();
+          alien_extra++;
         }
       }
     });
@@ -63,11 +82,13 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
     aliens = new AlienSquad();
     b_pulse = 0;
     b_icr = 2;
+    alien_extra = 0;
   }
 
   private void setState(int target) {
     if(target == 0) {
       game_state = 0;
+      alien_start_timer.stop();
       alien_wave_timer.stop();
       
       if(cur_view != null) f.remove(cur_view);
@@ -85,7 +106,7 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
       ((Game)cur_view).setAliens(aliens.getSprite(), aliens.getEntityPoss());
       ((Game)cur_view).setAlienBeams(aliens.getAttackBeams(b_pulse));
       f.add(cur_view);
-      alien_wave_timer.start();
+      alien_start_timer.start();
     }
 
     cur_view.addKeyListener(this);
