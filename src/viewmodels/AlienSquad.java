@@ -53,13 +53,15 @@ public class AlienSquad {
     }
   }
 
-  public void update(Object objects, Character characters) {
+  public int update(Object objects, Character characters) {
+    int killed = 0;
     for(int i = entities.size() - 1; i >= 0; i--) {
       if(entities.get(i).getHP() == 0) {
         entities.remove(i);
         targets.remove(i);
         entity_poss.remove(i);
         beam_states.remove(i);
+        killed++;
       }
     }
 
@@ -105,6 +107,8 @@ public class AlienSquad {
       pos[1] = alien.getY();
       pos[2] = getHealthPercentage(alien);
     }
+
+    return killed;
   }
 
   private Entity chooseTarget(ArrayList<Entity> solar_panels,
@@ -155,6 +159,17 @@ public class AlienSquad {
       }
     }
     return null;
+  }
+
+  public boolean isAttacking(Entity target) {
+    for(int i = 0; i < entities.size(); i++) {
+      MovingEntity alien = entities.get(i);
+      if(alien.getHP() > 0 && targets.get(i) == target
+        && alien.getSLD(target.getX(), target.getY()) <= ATTACK_RADIUS) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public ArrayList<double[]> getEntityPoss() {

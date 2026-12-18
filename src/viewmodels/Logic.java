@@ -20,6 +20,7 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
   private Object objs;
   private Timer game_time, alien_start_timer, alien_wave_timer;
   private int game_state = 0, f_w, f_h, b_pulse, b_icr, alien_extra;
+  private int sc_fire, sc_destroy, sc_total;
 
   public Logic(JFrame frame, int width, int height) {
     f = frame;
@@ -83,6 +84,9 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
     b_pulse = 0;
     b_icr = 2;
     alien_extra = 0;
+    sc_fire = 0;
+    sc_destroy = 0;
+    sc_total = 0;
   }
 
   private void setState(int target) {
@@ -105,8 +109,18 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
       ((Game)cur_view).setBeams(chars.getBeams(b_pulse));
       ((Game)cur_view).setAliens(aliens.getSprite(), aliens.getEntityPoss());
       ((Game)cur_view).setAlienBeams(aliens.getAttackBeams(b_pulse));
+      ((Game)cur_view).setScore(sc_fire, sc_destroy, sc_total);
       f.add(cur_view);
       alien_start_timer.start();
+    } else if(target == -1) {
+      game_state = -1;
+      alien_start_timer.stop();
+      alien_wave_timer.stop();
+      if(cur_view instanceof Game) {
+        ((Game)cur_view).setGameOver();
+      }
+      f.repaint();
+      return;
     }
 
     cur_view.addKeyListener(this);
@@ -128,13 +142,33 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
         System.exit(0);
       }
     } else if(game_state == 1) {
+      java.util.ArrayList<Entity> solar_panels = objs.getSolarPanels();
+      int[] panel_health = new int[solar_panels.size()];
+      for(int i = 0; i < solar_panels.size(); i++) {
+        panel_health[i] = solar_panels.get(i).getHP();
+      }
+
       chars.move();
-      aliens.update(objs, chars);
+      for(int i = 0; i < solar_panels.size(); i++) {
+        Entity panel = solar_panels.get(i);
+        if(panel_health[i] < panel.getMaxHP() && panel.getHP() == panel.getMaxHP()
+          && !aliens.isAttacking(panel)) {
+          sc_fire++;
+        }
+      }
+
+      sc_destroy += aliens.update(objs, chars);
+      sc_total = (sc_fire * 100) + (sc_destroy * 10);
       ((Game)cur_view).setObjPoss(objs.getEntityPoss());
       ((Game)cur_view).setSprtPoss(chars.getEntityPoss());
       ((Game)cur_view).setBeams(chars.getBeams(b_pulse));
       ((Game)cur_view).setAliens(aliens.getSprite(), aliens.getEntityPoss());
       ((Game)cur_view).setAlienBeams(aliens.getAttackBeams(b_pulse));
+      ((Game)cur_view).setScore(sc_fire, sc_destroy, sc_total);
+
+      if(chars.getLivingCharacters().isEmpty()) {
+        setState(-1);
+      }
 
       if(b_pulse >= 32) b_icr = -2;
       if(b_pulse <= -32) b_icr = 2;
@@ -147,10 +181,12 @@ public class Logic implements ActionListener, KeyListener, MouseListener {
   // Keyboard Input
   @Override public void keyTyped(KeyEvent e) {}
   @Override public void keyPressed(KeyEvent e) {
-    if(game_state == 1) {
+    if(game_state != 0) {
       if(e.getKeyCode() == KeyEvent.VK_SPACE) {
         setState(0);
       }
+    }
+    if(game_state == 1) {
       if(e.getKeyCode() == KeyEvent.VK_1) {
       }
       if(e.getKeyCode() == KeyEvent.VK_2) {

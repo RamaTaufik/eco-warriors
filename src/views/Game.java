@@ -10,6 +10,7 @@ public class Game extends View {
   private ArrayList<ArrayList<double[]>> obj_poss, sprt_poss; // menyimpan posisi semua objek dan karakter
   private ArrayList<double[]> beams;
   private ArrayList<double[]> alien_poss, alien_beams;
+  private int f_w, f_h, sc_fire, sc_destroy, sc_total;
   // Mengapa dipisah? Karena banyak objek punya sprite yang sama sehingga sprite cuma perlu disimpan
   // sesuai jumlah gambar saja, sedangkan masing-masing objek memiliki posisi yang berbeda-beda sehingga
   // hanya perlu disimpan posisi-nya saja
@@ -20,6 +21,8 @@ public class Game extends View {
   public Game(int width, int height, ArrayList<Sprite> objects, ArrayList<Sprite> sprites) {
     setPreferredSize(new Dimension(width, height));
     status = 1;
+    f_w = width;
+    f_h = height;
 
     objs = objects;
     sprts = sprites;
@@ -29,6 +32,9 @@ public class Game extends View {
     alien_poss = new ArrayList<double[]>();
     alien_beams = new ArrayList<double[]>();
     bg = new Sprite(width, height, "Background.png");
+    sc_fire = 0;
+    sc_destroy = 0;
+    sc_total = 0;
   }
   
   public void setObjPoss(ArrayList<ArrayList<double[]>> object_pos) {
@@ -50,6 +56,16 @@ public class Game extends View {
 
   public void setAlienBeams(ArrayList<double[]> beams) {
     alien_beams = beams;
+  }
+
+  public void setGameOver() {
+    status = -1;
+  }
+
+  public void setScore(int fire, int destroyer, int total) {
+    sc_fire = fire;
+    sc_destroy = destroyer;
+    sc_total = total;
   }
 
   public void draw(Graphics g) {
@@ -165,6 +181,36 @@ public class Game extends View {
     g.fillRect(x + offset, y + offset, Math.max(0, (int)((w - (offset * 2)) * percentage)), h - (offset * 2));
   }
 
+  public void drawScores(Graphics g) {
+    Graphics2D g2 = (Graphics2D)g.create();
+
+    g2.setColor(new Color(0, 0, 0, 160));
+    g2.fillRect(0, f_h - 90, 280, 90);
+    g2.setFont(new Font(Font.MONOSPACED, Font.BOLD, 16));
+    g2.setColor(Color.white);
+    g2.drawString("'Fire' Extinguished : " + sc_fire, 20, f_h - 60);
+    g2.drawString("Destroyer Killed    : " + sc_destroy, 20, f_h - 40);
+    g2.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
+    g2.drawString("ACHIEVEMENT : " + sc_total, 20, f_h - 16);
+    g2.dispose();
+  }
+
+  public void drawGameOver(Graphics g) {
+    Graphics2D g2 = (Graphics2D)g.create();
+
+    g2.setColor(new Color(0, 0, 0, 160));
+    g2.fillRect(0, 0, getWidth(), getHeight());
+    g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 48));
+    g2.setColor(Color.white);
+    g2.drawString("GAME OVER", f_w / 5, f_h / 3);
+    g2.setFont(new Font(Font.MONOSPACED, Font.BOLD, 28));
+    g2.drawString("'Fire' Extinguished : " + sc_fire, f_w / 5, (f_h / 3) + 36);
+    g2.drawString("Destroyer Killed    : " + sc_destroy, f_w / 5, (f_h / 3) + 64);
+    g2.setFont(new Font(Font.MONOSPACED, Font.BOLD, 40));
+    g2.drawString("ACHIEVEMENT : " + sc_total, f_w / 5, (f_h / 3) + 104);
+    g2.dispose();
+  }
+
   @Override
   public void paintComponent(Graphics g) {
     super.paintComponent(g);
@@ -174,5 +220,9 @@ public class Game extends View {
     drawAlienBeams(g);
     drawAliens(g);
     drawSprts(g);
+    drawScores(g);
+    if(status == -1) {
+      drawGameOver(g);
+    }
   }
 }
